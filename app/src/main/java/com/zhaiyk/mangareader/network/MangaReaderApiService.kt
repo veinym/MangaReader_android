@@ -1,6 +1,5 @@
 package com.zhaiyk.mangareader.network
 
-import android.R
 import com.zhaiyk.mangareader.dto.*
 import retrofit2.Response
 import retrofit2.http.*

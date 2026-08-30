@@ -7,7 +7,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
     // 10.0.2.2 — это localhost твоего компьютера для эмулятора Android
-    private const val BASE_URL = "http://192.168.123.4:8080/"
+    private const val BASE_URL = "https://mangareader.up.railway.app/"
 
     // Этот перехватчик автоматически берет сохраненный JWT-токен и добавляет его в заголовки
     private val authInterceptor = Interceptor { chain ->
