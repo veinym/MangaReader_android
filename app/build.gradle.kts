@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val localConfig = Properties().apply {
+    val configFile = rootProject.file("local.properties")
+    if (configFile.exists()) configFile.inputStream().use { load(it) }
+}
+val backendUrl = localConfig.getProperty("BACKEND_BASE_URL", "http://10.0.2.2:8080/").trim()
+require(backendUrl.endsWith("/")) { "BACKEND_BASE_URL must end with /" }
+val escapedBackendUrl = backendUrl.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.zhaiyk.mangareader"
@@ -17,6 +27,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "BACKEND_BASE_URL", "\"$escapedBackendUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -34,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

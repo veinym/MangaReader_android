@@ -26,6 +26,8 @@ import okhttp3.OkHttpClient
 fun MangaReadScreen(
     pages: List<String>,
     isLoading: Boolean,
+    error: String?,
+    onRetry: () -> Unit,
     onBackClick: () -> Unit
 ) {
     val context = LocalContext.current
@@ -65,13 +67,11 @@ fun MangaReadScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Не удалось загрузить страницы главы",
+                        text = error ?: "В этой главе нет страниц",
                         color = Color.White
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = onBackClick) {
-                        Text("Назад")
-                    }
+                    if (error != null) Button(onClick = onRetry) { Text("Повторить") }
                 }
             }
             else -> {

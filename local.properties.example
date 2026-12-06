@@ -1,0 +1,3 @@
+# Use your Android SDK path and backend URL. Keep local.properties private.
+sdk.dir=
+BACKEND_BASE_URL=
