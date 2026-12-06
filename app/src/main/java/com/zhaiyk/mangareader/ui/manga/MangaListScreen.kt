@@ -4,11 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items // ВАЖНО: импорт именно из .lazy.grid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +38,8 @@ fun MangaListScreen(
     onMangaClick: (MangaDexResponseDTO) -> Unit
 ) {
     val mangaList by viewModel.mangaList.collectAsState()
+    val isLoading by viewModel.isLoadingList.collectAsState()
+    val error by viewModel.listError.collectAsState()
 
     val listState = rememberLazyGridState()
 
@@ -49,7 +53,7 @@ fun MangaListScreen(
     }
 
     LaunchedEffect(shouldLoadMore.value) {
-        if (shouldLoadMore.value) {
+        if (shouldLoadMore.value && error == null) {
             viewModel.loadNextPage()
         }
     }
@@ -63,7 +67,7 @@ fun MangaListScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp), // Промежутки между строками
         horizontalArrangement = Arrangement.spacedBy(12.dp) // Промежутки между колонками
     ) {
-        items(mangaList) { manga ->
+        items(mangaList, key = { it.data.id }) { manga ->
             val title = manga.data.attributes.title.values.firstOrNull() ?: "Без названия"
             val coverUrl = manga.data.attributes.coverUrl
             MangaGridItem(
@@ -71,6 +75,21 @@ fun MangaListScreen(
                 coverUrl = coverUrl,
                 onClick = { onMangaClick(manga) }
             )
+        }
+        if (isLoading || error != null || mangaList.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (isLoading) CircularProgressIndicator()
+                    else if (error != null) {
+                        Text(error!!)
+                        Spacer(Modifier.height(8.dp))
+                        Button(onClick = viewModel::loadNextPage) { Text("Повторить") }
+                    } else Text("В каталоге пока ничего нет")
+                }
+            }
         }
     }
 }

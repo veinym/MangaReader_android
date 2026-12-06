@@ -99,12 +99,19 @@ class MainActivity : ComponentActivity() {
                             composable("detail") {
                                 val selected by mangaViewModel.selectedManga.collectAsState()
                                 val chapters by mangaViewModel.chapters.collectAsState()
+                                val chapterSummary by mangaViewModel.chapterSummary.collectAsState()
+                                val chaptersLoading by mangaViewModel.isLoadingChapters.collectAsState()
+                                val chaptersError by mangaViewModel.chaptersError.collectAsState()
                                 val selectedLanguage by mangaViewModel.selectedLanguage.collectAsState()
 
                                 selected?.let { manga ->
                                     MangaDetailScreen(
                                         manga = manga,
                                         chapters = chapters,
+                                        summary = chapterSummary,
+                                        isLoading = chaptersLoading,
+                                        error = chaptersError,
+                                        onRetry = mangaViewModel::retryChapters,
                                         selectedLanguage = selectedLanguage,
                                         onLanguageSelected = { newLang ->
                                             mangaViewModel.setChapterLanguage(manga.data.id, newLang)
@@ -124,10 +131,13 @@ class MainActivity : ComponentActivity() {
                             composable("read") {
                                 val pages by mangaViewModel.pages.collectAsState()
                                 val isLoading by mangaViewModel.isLoadingPages.collectAsState()
+                                val pagesError by mangaViewModel.pagesError.collectAsState()
 
                                 MangaReadScreen(
                                     pages = pages,
                                     isLoading = isLoading,
+                                    error = pagesError,
+                                    onRetry = mangaViewModel::retryPages,
                                     onBackClick = {
                                         navController.popBackStack()
                                     }

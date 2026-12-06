@@ -80,6 +80,12 @@ interface MangaReaderApiService {
         @Path("id") id: String,
         @Query("lang") lang: String = "ru"
     ): Response<List<ChapterResponseDTO>>
+
+    @GET("api/manga/{id}/chapters/summary")
+    suspend fun getChapterSummary(
+        @Path("id") id: String,
+        @Query("lang") lang: String
+    ): Response<ChapterSummaryDTO>
     // 2. Получение прямых ссылок на страницы главы
     @GET("api/manga/chapters/{chapterId}/pages")
     suspend fun getChapterPages(
